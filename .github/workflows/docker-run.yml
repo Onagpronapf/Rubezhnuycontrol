@@ -1,0 +1,30 @@
+name: Run Dockerfile
+ 
+on:
+  push:
+    branches: [ main ]
+  workflow_dispatch:
+ 
+jobs:
+  build-and-run:
+    runs-on: ubuntu-latest
+ 
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v3
+ 
+      - name: Build Docker image
+        run: docker build -t rubezhka .
+ 
+      - name: Run Docker container
+        run: docker run --name rubezhka-container rubezhka
+ 
+      - name: Copy output files
+        run: docker cp rubezhka-container:/app/. ./output/
+ 
+      - name: Upload plots as artifacts
+        uses: actions/upload-artifact@v3
+        with:
+          name: plots
+          path: output/*.png
+ 
